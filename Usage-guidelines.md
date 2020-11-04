@@ -41,12 +41,29 @@ c = scachepy.Cache(<caching_directory>)
 In your analysis, when you want to compute e.g. PCA, instead of calling `scanpy.tl.pca`, you simply call `c.tl.pca`. That will compute PCA using scanpy and write the results (from all AnnData fields relevant to this computation) to disk. Next time you execute that cell, the data will be loaded from disk. If you want to force recomputation and give your cached files a different name, there are parameters for that, check out the [scachepy](https://github.com/theislab/scachepy) github. It's that simple!
 
 ## .gitignore and .gitkeep files
+As I mentioned above, you shouldn't upload data or figures to github. Your repository will quickly become too large and really impractical to work with. For that reason, you should include data files in the `.gitignore`. However, it does make sense to expose the _folder structure_ used within the `data/` directory to make sure that others working on this repository use the same folder structure and hence paths. For this reason, in this template repository, data, figures etc. are added to the .gitignore via their file extension (e.g. `.h5ad`), but the actual folders are exposed by placing empty `.gitkeep` files in the folders. These are necessary because if a directly is empty, git would usually not track it, so other's wouldn't know what my folder structure within the `data/` directory is. It doesn't matter what you call these files, calling them `.gitkeep` is just a convention (a useful one). 
 
-## Issues and pull requests
+## Issues, pull requests and branches
+To keep track of progress on a larger analysis project, I would totally recommend to package tasks into issues and to solve these via pull requests. It just makes it so much easier to go back to see what happened when, to look into the approaches tried previously, which ones worked, which ones didn't!
 
-## paths
+## Paths
+This is a nasty issue. When two people work on the same data analysis, they are likely to use different paths to import e.g. data files. Each time someone else wants to run their analysis, they need to change all of the paths. To circumvent this, I usually take two measures:
+
+1. I have a `paths.py` file at the root of the analysis repo that defines some global paths (e.g. where is the `data/` directory?)
+1. I make sure that the folder structure in `data/`, `figures/` and `cache/` is the same across all users by exposing it with `.gitkeep` files
+
+The global paths defined in the `paths.py` file are imported in all my notebooks via 
+```
+sys.path.insert(0, "../..")  # this depends on the notebook depth and must be adapted per notebook
+from paths import DATA_DIR, CACHE_DIR, FIG_DIR
+```
+All further paths used in the notebook are always build on these basic paths. 
 
 ## Velocity specifics (`loom` files and `h5ad` files)
+When working with [RNA velocity](https://doi.org/10.1038/s41586-018-0414-6), one usually uses a tool like the [velocyto command line tool](http://velocyto.org/velocyto.py/tutorial/index.html#running-the-cli) to generate count matrices that separately store spliced and unspliced counts. The way I usually deal with this is I use the standard Cell Ranger count matrices to do all of the basic analysis up to the point where I get to the velocity analysis. At this point, I map the loom files (in case of velocyto) onto my processed AnnData object using [`scvelo.utils.merge`](https://scvelo.readthedocs.io/scvelo.utils.merge.html#scvelo.utils.merge). 
+
+## These guidelines in action
+So what does all of this look like in action? There is a sample notebook included in this template repository that follows the guidelines above. Also, in the [reproducibility repository](https://github.com/theislab/cellrank_reproducibility) for [CellRank](https://doi.org/10.1101/2020.10.19.345983), we followed these guidelines. 
 
 
 
