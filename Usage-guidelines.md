@@ -2,6 +2,8 @@ These guidelines are meant to ensure that data analysis is structured, understan
 
 **Note**: some items may seem like a total overkill. Wait until you work together on a data-analysis project and someone else tries to run your notebooks, or until you have to re-generate your results from a year ago. These usage principles will start to make sense then. 
 
+Some of the items described below are specific to a data-analysis workflow that is centered around [scanpy](https://scanpy.readthedocs.io/en/latest/), [AnnData](https://anndata.readthedocs.io/en/latest/index.html), [scVelo](https://scvelo.readthedocs.io/) and [CellRank](https://cellrank.readthedocs.io/en/latest/), which are some of the theislab packages I use frequently when doing data analysis.   
+
 ## Folder structure
 I generally recommend the following structure:
 - notebooks: jupyter notebooks with the actual analysis
@@ -19,19 +21,25 @@ After a while, jupyter notebooks accumulate and it get's really hard to tell wha
 `INITIALS_DATE_SHORT_TITLE`
 
 ## Package versions & conda environments
-To ensure that results are reproducible, I definitely recommend to use [anaconda](https://www.anaconda.com/) or miniconda and to use one environment per data analysis project. 
+To ensure that results are reproducible, I definitely recommend to use [anaconda](https://www.anaconda.com/) or [miniconda](https://docs.conda.io/en/latest/miniconda.html) and to use one environment per data analysis project. The reason for this is that if you use the same environment across multiple projects, you might e.g. install a package for another project, which updates a bunch of packages, which then changes the results you had in your first analysis project. 
+
+Further, towards the beginning of every analysis notebook, I would print out the versions of the main packages used in this analysis using a command like `scanpy.logging.print_versions()`.
+
+Once you're done with your analysis, you can [export your conda environment](https://docs.conda.io/projects/conda/en/latest/user-guide/tasks/manage-environments.html#sharing-an-environment) and save it under `utils/` so that others can set up a (similar) conda environment. Note that this will never work perfectly across platforms and if you worry about having exactly the same versions across platforms, you should be using [docker](https://www.docker.com/). 
 
 ## Notebooks
-
-## Data
+This is where the actual analysis happens. I usually have a workflow where I have one initial notebook that takes the raw count matrices (often [Cell Ranger](https://support.10xgenomics.com/single-cell-gene-expression/software/pipelines/latest/what-is-cell-ranger) output) and combines them into one nice AnnData object, possibly with annotations like cluster labels if this is published data. In that case, I want my data to be raw but to contain annotations in `.obs` and `.var`. 
 
 ## Caching
+Some steps in an analysis workflow may take very long, others may be difficult to reproduce exactly across different platforms. For this reason, it often makes sense to cache intermediate results like a UMAP embedding, cluster labels, computed velocities, etc. One possibility to do this is to just write and read the AnnData object. However, this has the disadvantage of saving many AnnData objects that contain data you didn't actually intend to cache. A way to get around this is to write individual fields from the AnnData object to file, e.g. to save them as [pickle](https://docs.python.org/3/library/pickle.html) objects. However, this has the disadvantage that it's hard to keep track of all the different fields in an AnnData object that one function may write. As an example, [`scanpy.tl.pca`](https://scanpy.readthedocs.io/en/latest/api/scanpy.pp.pca.html#scanpy.pp.pca) writes to both `.obsm` and `.varm`, and it's easy to forget one of them. Another example is `scvelo.tl.recover_dynamics`, which writes many fields to `.obs`. 
 
 ## .gitignore and .gitkeep files
 
 ## Issues and pull requests
 
 ## paths
+
+## Velocity specifics (`loom` files and `h5ad` files)
 
 
 
